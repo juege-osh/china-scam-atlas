@@ -112,6 +112,54 @@
 @media(max-width:560px){.catalog.modal{padding:17px 14px}.catalog summary{gap:8px;font-size:15px}.catalog summary small{font-size:11px}.catalog #howList{padding-right:0}.catalog .methodBody{padding:13px}.catalogFilters input,.catalogFilters select{padding:6px;font-size:14px}.catalog #mb{height:70dvh}.catalog #howCount{font-size:12px}.tagrow .catalogBtn{padding-right:12px}}
 @media(max-height:530px){.catalog.modal{padding:12px}.catalog #mb{height:calc(90dvh - 70px)}.catalogFilters{margin:7px 0}.catalogFilters input,.catalogFilters select{height:35px;padding:5px}}
 @media(max-height:485px){.cueRead #phrase{margin-bottom:auto}}
+.topicBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;color:var(--sub);font-size:13px}
+.topicWrap{position:relative;max-width:100%}
+#topicBtn{display:flex;align-items:center;gap:9px;border:1px solid #b8cfc4;background:var(--panel);color:var(--teal);font-weight:600;border-radius:9px;padding:9px 13px;min-height:40px;font-size:14px}
+#topicBtn svg{width:15px;height:15px}
+#topicBtn[aria-expanded=true],#topicBtn.chosen{background:#dfede5;border-color:var(--teal)}
+#topicBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#topicMenu{position:absolute;left:0;top:calc(100% + 6px);z-index:6;width:min(470px,calc(100vw - 40px));padding:14px;background:var(--panel);border:1px solid #c8d8cf;box-shadow:0 12px 40px #17373124;border-radius:14px}
+#topicSearch{font:inherit;font-size:16px;border:1px solid #b9cdc1;border-radius:8px;width:100%;padding:10px 12px;background:#fff;color:var(--ink)}
+#topicOptions{overflow:auto;overscroll-behavior:contain;max-height:min(38vh,330px);padding:3px 1px;scrollbar-width:thin}
+#topicOptions label{display:flex;align-items:center;gap:10px;padding:9px;border-radius:6px;color:var(--ink);font-size:14px;cursor:pointer;min-height:40px}
+#topicOptions label:has(input:checked),#topicOptions label:hover{background:#e8f1ea}
+#topicOptions input{width:17px;height:17px;accent-color:var(--teal);margin:0;flex-shrink:0}
+#topicOptions small{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums;font-size:13px}
+.topicActions{display:flex;align-items:center;gap:12px;padding:10px 0 4px}
+.topicActions button,#shareSearch,.topicLink{color:var(--teal);font-size:13px;font-weight:550}
+.topicActions button:first-of-type,#shareSearch{margin-left:auto}
+.topicActions button:disabled{opacity:.45;cursor:default}
+.topicActions #doneTopics{background:var(--teal);color:white;padding:7px 13px;border-radius:7px}
+.topicMeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:12px}
+.topicLink{border-radius:6px;background:#e7f0e8;padding:4px 9px;line-height:1.55;text-align:left}
+.topicLink:hover,.topicLink:focus-visible{background:#d3e6dc}
+.topicMeta .related{background:transparent;color:var(--sub);text-decoration:underline;text-decoration-color:#bed0c5;text-underline-offset:3px;font-size:13px;padding:5px 2px}
+.topicMeta .related:hover,#shareSearch:hover{color:var(--teal);text-decoration:underline}
+#topicNote{line-height:1.6}
+#filters .filter{min-height:32px}
+#filters .filter svg{flex:none;width:14px;height:14px}
+#topicMenu[hidden],#shareSearch[hidden]{display:none}
+.similarList{display:grid;gap:8px;margin-top:14px}
+.similarList button{display:block;text-align:left;padding:11px 13px;border:1px solid #d7e2da;border-radius:9px;font-size:15px;line-height:1.55;width:100%;color:var(--ink);background:#f6f8f4}
+.similarList button:hover{border-color:var(--teal)}
+.similarList small{display:block;font-size:12px;color:var(--teal);margin-bottom:3px}
+@media(max-width:600px){
+ .topicBar{gap:8px}.topicWrap{position:static}.topicBar{position:relative}
+ #topicMenu{width:100%;padding:10px}#topicNote{font-size:12px}
+ #topicBtn{padding:8px 10px}.topicActions{gap:9px}#topicOptions label{min-height:44px}
+ .topicMeta .related{min-height:32px}
+}
+#experience{width:100%;min-height:96px;resize:vertical;border:1px solid #b9cdc1;border-radius:9px;padding:12px;font:inherit;font-size:16px;line-height:1.65}
+.exampleActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+#runExample{margin-left:auto}
+#topicNote{color:#587069;font-size:12px}
+.topicBar label,.exampleActions label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.topicBar label input,.exampleActions label input{accent-color:var(--teal);width:16px;height:16px}
+#exampleBtn{background:#e8efe8;color:var(--teal);font-weight:600;font-size:14px;min-height:40px;padding:8px 13px;border-radius:9px}
+#exampleBtn:hover{background:#d8e8df}
+#topicBtn{scroll-margin-top:12px}
+#exampleStatus{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--sub)}
+@media(max-width:620px){#topicNote{display:none}.topicBar{gap:7px}#shareSearch{margin:0}#exampleBtn{padding:8px 10px}.topicBar label{min-height:35px}#topicBtn{font-size:13px}}
 </style>
 </head>
 <body>
@@ -123,7 +171,7 @@
 <div class="hero"><div class="wrap">
 <svg class="rings" id="rings" viewBox="0 0 660 660" aria-hidden="true"></svg>
 <div class="headline"><h1>中国人亲历骗局案例库</h1><div class="stats" id="stats"></div></div>
-<form id="form" class="searchbox" role="search"><i data-icon="search"></i><input id="query" autocomplete="off" aria-label="搜索骗局名称、经过或来源" placeholder="搜骗局名称、经过或来源" maxlength="100"><button class="clear" data-act="clear" type="button" aria-label="清空搜索" hidden><i data-icon="x"></i></button><span class="key">/</span><button type="submit" class="submit">搜索</button></form>
+<form id="form" class="searchbox" role="search"><i data-icon="search"></i><input id="query" autocomplete="off" aria-label="搜索骗局名称、经过或来源" placeholder="搜小类、案例经过或来源" maxlength="100"><button class="clear" data-act="clear" type="button" aria-label="清空搜索" hidden><i data-icon="x"></i></button><span class="key">/</span><button type="submit" class="submit">搜索</button></form>
 <div class="tagrow" id="suggestions"><button class="catalogBtn" data-act="catalog"><i data-icon="book"></i>骗术索引</button><span>试试搜</span></div>
 </div></div>
 <div class="wrap grid"><aside class="side"><h2>按场景查找</h2><nav id="groups" aria-label="案例分类"></nav></aside>
@@ -132,6 +180,13 @@
 <div class="row right"><button class="btn" data-act="random" aria-label="随机读一条" title="在当前结果中随机读一条"><i data-icon="shuffle"></i><span>随机读一条</span></button>
 <div class="selector"><select id="order" aria-label="排序方式"><option value="normal">默认排序</option><option value="new">新收录在前</option><option value="source">按来源排列</option></select><i data-icon="v"></i></div>
 <div class="tabs"><button class="on" data-act="detail" title="完整浏览" aria-label="完整浏览"><i data-icon="detail"></i></button><button data-act="list" title="仅看标题和来源" aria-label="仅看标题和来源"><i data-icon="list"></i></button></div></div></div>
+<div class="topicBar"><div class="topicWrap">
+<button id="topicBtn" type="button" aria-expanded="false" aria-controls="topicMenu"><span>手法小类</span><i data-icon="v"></i></button>
+<div id="topicMenu" role="group" aria-label="多选手法小类" hidden>
+<input id="topicSearch" aria-label="搜索手法小类" type="search" maxlength="64" placeholder="搜小类，如「象棋」「刷单 返利」">
+<div class="topicActions"><span id="topicInfo" aria-live="polite"></span><button id="clearTopics">清空</button><button id="doneTopics">完成</button></div>
+<div id="topicOptions"></div></div></div>
+<button id="exampleBtn" data-act="experience">按经历找</button><label><input type="checkbox" id="onlyScripts">只看有口播稿</label><span id="topicNote"></span><button id="shareSearch" hidden>复制筛选链接</button></div>
 <div class="filters" id="filters"></div><div id="cases" class="cases"></div><div class="pages" id="pages"></div></div>
 </main></div>
 <footer class="wrap footer"><span>骗局实录　·　公开报道与案件通报</span><button data-act="about">收录说明与快捷键</button></footer>
@@ -185,7 +240,171 @@ for(let i=0;i<39;i++){let x=357+Math.sin(i*.065)*37,y=335-i*.75;circles+='<ellip
 $('#rings').innerHTML=circles+'<g stroke="#c6dfcc" opacity=".5"><circle cx="360" cy="326" r="66" stroke-dasharray="2 5"/><circle cx="360" cy="326" r="50"/><path d="M360 252v49m0 50v49m-74-74h49m50 0h49"/></g><circle cx="360" cy="326" r="7" fill="#e9b988" stroke="none"/>'
 $('#stats').innerHTML='<strong>'+nfmt(rows.length)+'</strong> 起案例<i></i><strong>'+nfmt(new Set(rows.map(r=>r.url)).size)+'</strong> 个来源页面'
 const norm=v=>v.normalize('NFKC').toLowerCase().replace(/[^\u4e00-\u9fffa-z0-9]/g,'')
-const hay=rows.map(r=>[r.title,r.desc,r.cat,r.group,r.tags,r.aliases||'',r.method||'',r.src,new URL(r.url).hostname].map(norm).join(' '))
+// A search may use the words of a topic in any order. Keep complete names
+// and amounts intact first, so short names and place names stay searchable.
+const selected=new Set(), topicMenu=$('#topicMenu'),topicSearch=$('#topicSearch')
+const topicNames=new Set(rows.map(r=>r.topic)),topicTotals=new Map()
+const aliasTable=@@TOPIC_ALIASES@@.map(([p,v])=>[new RegExp(p),v])
+const topicText=new Map(), vocabulary=new Set()
+for(const name of topicNames){
+ const labels=[name,...aliasTable.filter(([p])=>p.test(name)).map(([,v])=>v)].join(' ').split(' ').map(norm)
+ topicText.set(name,labels.join(' '))
+ for(const s of labels)for(let i=0;i<s.length;i++)for(let k=2;k<=Math.min(8,s.length-i);k++)vocabulary.add(s.slice(i,i+k))
+}
+for(const r of rows)topicTotals.set(r.topic,(topicTotals.get(r.topic)||0)+1)
+const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'word'}):null
+function splitWords(w){
+ if(w.length>64)return [w]
+ const plain=w.replace(/(?:诈骗案例|骗局案例|诈骗案|骗局|案例)$/,'')
+ if(plain.length>=2&&plain!==w)return splitWords(plain)
+ if(w.length<4)return [w]
+ const best=Array(w.length+1).fill(null);best[0]=[]
+ for(let i=0;i<w.length;i++)if(best[i]){
+  for(let k=2;k<=Math.min(8,w.length-i);k++){
+   const part=w.slice(i,i+k)
+   if(vocabulary.has(part)&&(!best[i+k]||best[i+k].length>best[i].length+1))best[i+k]=[...best[i],part]
+  }
+ }
+ if(best[w.length])return best[w.length]
+ // Try a known topic phrase on either side of a place, name or detail.
+ for(let k=Math.min(10,w.length-2);k>=2;k--){
+  if(vocabulary.has(w.slice(-k)))return [w.slice(0,-k),w.slice(-k)]
+  if(vocabulary.has(w.slice(0,k)))return [w.slice(0,k),w.slice(k)]
+ }
+ if(!segmenter)return [w]
+ const terms=Array.from(segmenter.segment(w),s=>s.segment).filter(t=>!['的','和','与','在','被','骗了','案例','骗局','诈骗案'].includes(t))
+ return terms.length&&terms.every(t=>t.length>=2)&&terms.some(t=>vocabulary.has(t))?terms:[w]
+}
+function topicMatches(name,terms){
+ const s=topicText.get(name)
+ return terms.every(({w,parts})=>s.includes(w)||parts.every(t=>s.includes(t)))
+}
+let topicCounts=new Map()
+function drawTopics(keep=false){
+ const opts=$('#topicOptions'),prev=keep?opts.scrollTop:0
+ const terms=topicSearch.value.trim().split(/[\s,，、]+/).map(norm).filter(Boolean).map(w=>({w,parts:splitWords(w)}))
+ const names=Array.from(new Set([...selected,...topicCounts.keys()])).filter(t=>topicMatches(t,terms))
+ names.sort((a,b)=>Number(selected.has(b))-Number(selected.has(a))||Number(a.startsWith('其他·'))-Number(b.startsWith('其他·'))||(topicCounts.get(b)||0)-(topicCounts.get(a)||0)||a.localeCompare(b,'zh-CN'))
+ opts.innerHTML=names.map(t=>'<label><input type="checkbox" value="'+E(t)+'" '+(selected.has(t)?'checked':'')+'><span>'+E(t)+'</span><small>'+nfmt(topicCounts.get(t)||0)+'</small></label>').join('')||'<p>没找到小类，试试缩短关键词或清除上方筛选。</p>'
+ opts.scrollTop=prev
+ $('#topicInfo').textContent=names.length+' 项 · 已选 '+selected.size
+ $('#clearTopics').disabled=!selected.size
+}
+function setMenu(on){
+ topicMenu.hidden=!on
+ $('#topicBtn').setAttribute('aria-expanded',String(on))
+ if(on){
+  topicSearch.value='';drawTopics()
+  if(topicMenu.getBoundingClientRect().bottom>innerHeight-10)$('#topicBtn').scrollIntoView({block:'start'})
+  topicSearch.focus({preventScroll:true})
+ }
+}
+$('#topicBtn').onclick=()=>setMenu(topicMenu.hidden)
+topicSearch.oninput=()=>drawTopics()
+$('#topicOptions').onchange=e=>{
+ const el=e.target
+ if(!el.matches('input[type=checkbox]'))return
+ el.checked?selected.add(el.value):selected.delete(el.value)
+ update()
+ $('#topicInfo').textContent=$('#topicOptions').childElementCount+' 项 · 已选 '+selected.size
+ $('#clearTopics').disabled=!selected.size
+}
+$('#clearTopics').onclick=()=>{selected.clear();update();drawTopics(true)}
+$('#doneTopics').onclick=()=>{setMenu(false);$('#topicBtn').focus({preventScroll:true})}
+document.addEventListener('click',e=>{if(!topicMenu.hidden&&!e.target.closest('.topicWrap'))setMenu(false)})
+document.addEventListener('focusin',e=>{if(!topicMenu.hidden&&!e.target.closest('.topicWrap'))setMenu(false)})
+function topicMeta(r){
+ const other=r.topic.startsWith('其他·')
+ return '<div class="topicMeta"><button class="topicLink" data-topic="'+E(r.topic)+'" title="按此小类查看">'+E(r.topic)+'</button>'+(other||topicTotals.get(r.topic)<2?'':'<button class="related" data-similar="'+r.id+'">看相似案例</button>')+'</div>'
+}
+function gramVector(r){
+ const v=new Map()
+ for(const [text,weight] of [[r.title,3],[r.desc,1]]){
+  const s=norm(text).replace(/[\d零一二三四五六七八九十百千万亿元]+/g,' ')
+  for(let i=0;i<s.length-1;i++){
+   const word=s.slice(i,i+2)
+   if(!word.includes(' '))v.set(word,Math.max(weight,v.get(word)||0))
+  }
+ }
+ return v
+}
+function vectorLength(v){return Math.sqrt(Array.from(v.values()).reduce((a,b)=>a+b*b,0))||1}
+function similarity(base,size,row){
+ const v=gramVector(row)
+ let overlap=0
+ for(const [word,w] of base)overlap+=w*(v.get(word)||0)
+ return overlap?Math.min(1,overlap/(size*vectorLength(v))):0
+}
+function renderSimilar(items,limit){
+ return items.filter(item=>item.score>0).sort((a,b)=>b.score-a.score).slice(0,limit).map(({x,score})=>
+  '<button data-open="'+x.id+'"><small>'+E(x.topic)+' · 文字相似度 '+(score*100).toFixed(1)+'%</small>'+E(x.title)+'</button>'
+ ).join('')
+}
+function related(r){
+ const base=gramVector(r),size=vectorLength(base),pool=rows.filter(x=>x.topic===r.topic&&x.id!==r.id)
+ const list=renderSimilar(pool.map(x=>({x,score:similarity(base,size,x)})),6)
+ makeModal('相似案例','<strong>'+E(r.title)+'</strong><p>在同一小类的另外 '+pool.length+' 条中，按标题和经过的用词重合度排序。分数只表示文字相似程度，不能用来判断是否同案。</p><div class="similarList">'+(list||'没有用词重合的记录。')+'</div><div class="topicMeta"><button class="topicLink" data-topic="'+E(r.topic)+'">查看全部「'+E(r.topic)+'」</button></div>')
+}
+function askExperience(){
+ const canNarrow=shown.length>0&&shown.length<rows.length
+ makeModal('按经历找案例','<p>写下对方怎么联系你、让你做什么。文字只在本机比对，关闭后清空。请勿填写姓名、账号或联系方式。</p>'+
+  '<textarea autocomplete="off" spellcheck="false" maxlength="300" id="experience" aria-label="简述经历" placeholder="例如：车站有人说回家没路费，借钱买票，答应充话费还我。"></textarea>'+
+  '<div class="exampleActions">'+(canNarrow?'<label><input type="checkbox" id="narrow"> 仅查当前 '+nfmt(shown.length)+' 条</label>':'')+
+  '<button class="btn ink" id="runExample">查找相似案例</button></div><p id="exampleStatus" role="status"></p><div class="similarList" id="exampleResults"></div>')
+ const text=$('#experience'),btn=$('#runExample'),status=$('#exampleStatus'),out=$('#exampleResults')
+ text.focus()
+ btn.onclick=async()=>{
+  const base=gramVector({title:'',desc:text.value}),size=vectorLength(base)
+  out.replaceChildren()
+  if(base.size<2){status.textContent='请多写几个字，描述对方的说法或要求。';return}
+  const pool=$('#narrow')?.checked?shown:rows,hits=[]
+  btn.disabled=text.disabled=true
+  if($('#narrow'))$('#narrow').disabled=true
+  const words=Array.from(base.keys())
+  // Each chunk releases the UI thread. Detaching the dialog cancels the run.
+  let tick=performance.now()
+  for(let i=0;i<pool.length;i++){
+   const x=pool[i],plain=x.title+x.desc
+   if(words.some(w=>plain.includes(w))||/[a-z]/i.test(plain)){
+    const score=similarity(base,size,x)
+    if(score>0)hits.push({x,score})
+   }
+   if(i%96===0&&performance.now()-tick>24){
+    status.textContent='已比对 '+nfmt(i)+' / '+nfmt(pool.length)
+    await new Promise(resolve=>setTimeout(resolve,0))
+    if(!text.isConnected||!dialog.open)return
+    tick=performance.now()
+   }
+  }
+  btn.disabled=text.disabled=false
+  if($('#narrow'))$('#narrow').disabled=false
+  status.textContent=hits.length?'已比对 '+nfmt(pool.length)+' 条。以下按用词重合度排序，仅供查找线索，不能据此断定同案。':'没找到用词相近的记录，请换个说法。'
+  out.innerHTML=renderSimilar(hits,8)
+ }
+}
+function searchLink(){
+ const u=new URL(location.href);u.search='';u.hash=''
+ if(q.value.trim())u.searchParams.set('q',q.value.trim())
+ if(group)u.searchParams.set('group',group)
+ if($('#onlyScripts').checked)u.searchParams.set('scripts','1')
+ for(const t of selected)u.searchParams.append('topic',t)
+ if($('#order').value!=='normal')u.searchParams.set('order',$('#order').value)
+ return u.href
+}
+$('#shareSearch').onclick=async()=>{
+ try{await navigator.clipboard.writeText(searchLink());toast('筛选链接已复制')}
+ catch{makeModal('复制筛选链接','<textarea readonly rows="5" style="width:100%">'+E(searchLink())+'</textarea>');$('#mb textarea').select()}
+}
+function restoreSearch(){
+ const p=new URLSearchParams(location.search)
+ q.value=(p.get('q')||'').slice(0,100)
+ $('#onlyScripts').checked=p.get('scripts')==='1'
+ if(groups.includes(p.get('group')))group=p.get('group')
+ for(const name of p.getAll('topic'))if(topicNames.has(name))selected.add(name)
+ if(['normal','new','source'].includes(p.get('order')))$('#order').value=p.get('order')
+}
+
+const hay=rows.map(r=>[r.title,r.desc,r.cat,r.group,...topicText.get(r.topic).split(' '),r.tags,r.aliases||'',r.method||'',r.src,new URL(r.url).hostname].map(norm).join(' '))
 const catalog=rows.filter(r=>r.method)
 $('.catalogBtn').hidden=!catalog.length
 let fav=new Set(),group='',saved=false,page=1,compact=false,found=[],shown=[],focusCase='',timer,persist=true
@@ -202,7 +421,7 @@ function paint(t){
 function source(r){return '<a class="source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+E(r.link)+'" title="'+E(r.src+' · 页内查找「'+r.anchor+'」')+'">'+icon('link')+'<span>'+E(r.src)+'</span></a>'}
 function star(r){const active=fav.has(r.id);return '<button data-star="'+r.id+'" class="icon '+(active?'saved':'')+'" aria-pressed="'+active+'" title="'+(active?'取消收藏':'收藏')+'" aria-label="'+(active?'取消收藏':'收藏')+E(r.title)+'">'+icon('bookmark')+'</button>'}
 function scriptBtn(r){return epMap.has(r.id)?'<button class="scriptBtn" data-ep="'+r.id+'">看口播稿</button>':''}
-function card(r){return '<article class="case" id="case-'+r.id+'"><div class="row"><h3><button class="title" data-open="'+r.id+'">'+paint(r.title)+'</button></h3>'+star(r)+'</div><p>'+paint(r.desc)+'</p><div class="links">'+source(r)+scriptBtn(r)+'<button data-copy="'+r.id+'" class="icon" aria-label="复制案例和来源" title="复制案例和来源">'+icon('copy')+'</button></div></article>'}
+function card(r){return '<article class="case" id="case-'+r.id+'"><div class="row"><h3><button class="title" data-open="'+r.id+'">'+paint(r.title)+'</button></h3>'+star(r)+'</div>'+topicMeta(r)+'<p>'+paint(r.desc)+'</p><div class="links">'+source(r)+scriptBtn(r)+'<button data-copy="'+r.id+'" class="icon" aria-label="复制案例和来源" title="复制案例和来源">'+icon('copy')+'</button></div></article>'}
 function amountQuery(s){
  let m=s.normalize('NFKC').replace(/,/g,'').match(/^([0-9零〇一二三四五六七八九两十百千万亿点.]+)(?:多|余|来)?(?:元|块钱|块|人民币)$/)
  if(!m)return ''
@@ -218,20 +437,27 @@ function amountQuery(s){
  return x>0?String(Math.round(x*100)/100):''
 }
 function queryPieces(t){
- return t.trim().split(/\s+/).map(k=>{
+ return t.trim().split(/[\s,，、]+/).map(k=>{
   const a=amountQuery(k)
   if(a)return {a}
   let w=norm(k)
   if(/(?:没|缺|借|要|差|讨|没有|凑|骗).{0,5}(车费|路费|回家|买票)/.test(w))return {w:'借路费',elder:/老太太|奶奶|老人|大爷/.test(w)}
   if(/象棋.*残局|路边.*象棋/.test(w))w='象棋残局'
-  return {w}
+  return {w,parts:splitWords(w)}
  }).filter(p=>p.w||p.a)
 }
 function update(reset=true){
  if(reset)page=1
- const ws=words()
+ const ws=words(),scriptOnly=$('#onlyScripts').checked
  const pieces=queryPieces(q.value)
- found=rows.filter((r,i)=>(!saved||fav.has(r.id))&&pieces.every(p=>p.a?(r.amounts||[]).includes(p.a):hay[i].includes(p.w)&&(!p.elder||hay[i].includes('老人'))))
+ found=rows.filter((r,i)=>(!scriptOnly||epMap.has(r.id))&&(!saved||fav.has(r.id))&&pieces.every(p=>p.a?(r.amounts||[]).includes(p.a):(hay[i].includes(p.w)||(p.parts?.length&&p.parts.every(t=>hay[i].includes(t))))&&(!p.elder||hay[i].includes('老人'))))
+ topicCounts=new Map()
+ for(const r of found)if(!group||r.group===group)topicCounts.set(r.topic,(topicCounts.get(r.topic)||0)+1)
+ if(selected.size)found=found.filter(r=>selected.has(r.topic))
+ $('#topicBtn span').textContent=selected.size?'已选 '+selected.size+' 个小类':'手法小类'
+ $('#topicBtn').classList.toggle('chosen',!!selected.size)
+ $('#topicNote').textContent=topicCounts.size+' 项可选 · '+(selected.size?'匹配任一所选小类':'支持搜索和多选')
+ $('#shareSearch').hidden=saved||location.protocol==='file:'||!(scriptOnly||selected.size||group||q.value.trim())
  const counts=new Map()
  found.forEach(r=>counts.set(r.group,(counts.get(r.group)||0)+1))
  shown=group?found.filter(r=>r.group===group):found.slice()
@@ -248,7 +474,7 @@ function update(reset=true){
  $('#heading').textContent=group||(ws.length?'搜索结果':label)
  $('#favCount').textContent=fav.size
  $('.total').textContent=nfmt(total)+' 条'
- $('#filters').innerHTML=(ws.length?'<button class="filter" data-act="clear">关键词「'+E(q.value.trim())+'」'+icon('x')+'</button>':'')+(group?'<button class="filter" data-group="">'+E(group)+icon('x')+'</button>':'')+(ws.length&&group?'<button class="btn" data-act="reset">重置筛选</button>':'')
+ $('#filters').innerHTML=(ws.length?'<button class="filter" data-act="clear">关键词「'+E(q.value.trim())+'」'+icon('x')+'</button>':'')+(group?'<button class="filter" data-group="">'+E(group)+icon('x')+'</button>':'')+Array.from(selected,t=>'<button class="filter" data-remove="'+E(t)+'" aria-label="移除小类 '+E(t)+'">'+E(t)+icon('x')+'</button>').join('')+(scriptOnly||selected.size||ws.length&&group?'<button class="btn" data-act="reset">重置筛选</button>':'')
  $('#all').classList.toggle('active',!saved);$('#stars').classList.toggle('active',saved)
  $('#all').setAttribute('aria-pressed',!saved);$('#stars').setAttribute('aria-pressed',saved)
  $('.clear').hidden=!q.value;$('.key').hidden=!!q.value
@@ -269,8 +495,8 @@ function update(reset=true){
  }
  $('#pages').innerHTML=pts.join('')
 }
-function reset(){q.value='';group='';$('#order').value='normal';update();$('#mobile').scrollLeft=0}
-function makeModal(title,html){$('#mt').textContent=title;$('#mb').innerHTML=html;if(!dialog.open)dialog.showModal()}
+function reset(){$('#onlyScripts').checked=false;selected.clear();setMenu(false);q.value='';group='';$('#order').value='normal';update();$('#mobile').scrollLeft=0}
+function makeModal(title,html){dialog.scrollTop=0;$('#mt').textContent=title;$('#mb').innerHTML=html;if(!dialog.open)dialog.showModal()}
 function openCatalog(){
  dialog.classList.add('catalog')
  const choices=groups.filter(g=>catalog.some(r=>r.group===g))
@@ -296,7 +522,7 @@ function openCatalog(){
 }
 function show(r){
  focusCase=r.id
- makeModal(r.title,'<p>'+paint(r.desc)+'</p><div class="links">'+source(r)+'</div><p class="term">原文查找词「'+E(r.anchor)+'」</p><div class="row">'+star(r)+'<button class="btn box" data-copy="'+r.id+'">复制含来源的全文</button><button class="btn ink" data-act="random">换一条</button></div>')
+ makeModal(r.title,topicMeta(r)+'<p>'+paint(r.desc)+'</p><div class="links">'+source(r)+scriptBtn(r)+'</div><p class="term">原文查找词「'+E(r.anchor)+'」</p><div class="row">'+star(r)+'<button class="btn box" data-copy="'+r.id+'">复制含来源的全文</button><button class="btn ink" data-act="random">换一条</button></div>')
 }
 function randomCase(){let choices=shown.length>1?shown.filter(r=>r.id!==focusCase):shown;if(choices.length)show(choices[Math.floor(Math.random()*choices.length)])}
 async function copyCase(r){
@@ -472,11 +698,19 @@ document.addEventListener('click',ev=>{
    if(act==='all'&&!saved||act==='stars'&&saved)return
   }
  }
- if('word' in d){saved=false;group='';q.value=d.word;update();return}
+ if(act==='experience'){askExperience();return}
+ if(d.remove){selected.delete(d.remove);update();return}
+ if(d.similar){related(rows[index.get(d.similar)]);return}
+ if(d.topic){
+  if(dialog.open)dialog.close()
+  if(document.body.classList.contains('reading'))studioMode(false)
+  $('#onlyScripts').checked=false;selected.clear();selected.add(d.topic);group='';saved=false;q.value='';update();resultsTop();return
+ }
+ if('word' in d){$('#onlyScripts').checked=false;selected.clear();saved=false;group='';q.value=d.word;update();return}
  if('group' in d){group=d.group;update();resultsTop();return}
  if(d.page){page=Number(d.page);update(false);resultsTop();return}
  if(d.copy){copyCase(rows[index.get(d.copy)]);return}
- if(d.open){if(compact)el.closest('.case').classList.toggle('expanded');else show(rows[index.get(d.open)]);return}
+ if(d.open){if(compact&&!dialog.open)el.closest('.case').classList.toggle('expanded');else show(rows[index.get(d.open)]);return}
  if(d.star){
   if(fav.has(d.star))fav.delete(d.star);else fav.add(d.star)
   try{localStorage.setItem(key,JSON.stringify([...fav]))}catch{persist=false}
@@ -491,16 +725,22 @@ document.addEventListener('click',ev=>{
  if(act==='clear'){q.value='';update();q.focus()}
  if(act==='random')randomCase()
  if(act==='close')dialog.close()
- if(act==='about')makeModal('关于骗局实录','<p>每条记录都对应一件有公开出处的事。案件经过按原文缩写，已尽量隐去个人身份。警方通报、法院判决、行政处理和媒体报道的证据范围不同，具体进展请看原文。</p><p>同一篇通报可能记录几件事。点标题能看到原文查找词。浏览器若没有自动跳到对应段落，可在原文页内搜索这个词。旧报道有时会迁址或限制访问。</p><p>用空格组合关键词，例如“投资 微信”。按 / 定位搜索，按 Esc 关闭弹窗或清除搜索。紧凑模式下点标题展开正文。导出包含当前筛选的所有页。</p><p>搜索在本地完成。收藏仅保存在当前浏览器，换设备、移动文件或清除数据前，请进入收藏夹导出记录。</p>')
+ if(act==='about')makeModal('关于骗局实录','<p>每条记录都对应一件有公开出处的事。案件经过按原文缩写，已尽量隐去个人身份。警方通报、法院判决、行政处理和媒体报道的证据范围不同，具体进展请看原文。</p><p>同一篇通报可能记录几件事。点标题能看到原文查找词。浏览器若没有自动跳到对应段落，可在原文页内搜索这个词。旧报道有时会迁址或限制访问。</p><p>小类由原始分类、手法词和案例文字相似度自动整理，可能有误。可勾选多个小类，结果匹配其中任一项。主搜索框可以组合关键词，例如“刷单 返利”，也可以试试“返利刷单”。按 / 定位搜索，按 Esc 关闭弹窗或清除搜索。紧凑模式下点标题展开正文。导出包含当前筛选的所有页。</p><p>搜索在本地完成。收藏仅保存在当前浏览器，换设备、移动文件或清除数据前，请进入收藏夹导出记录。</p>')
  if(act==='download')exportRows()
 })
 let debounce
 q.addEventListener('input',e=>{clearTimeout(debounce);if(!e.isComposing)debounce=setTimeout(()=>update(),85)})
 q.addEventListener('compositionend',()=>{clearTimeout(debounce);update()})
 $('#form').addEventListener('submit',e=>{e.preventDefault();clearTimeout(debounce);update();q.blur()})
+$('#onlyScripts').addEventListener('change',()=>update())
 $('#order').addEventListener('change',()=>update())
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return
+ if(!topicMenu.hidden){
+  if(e.key==='Escape'){e.preventDefault();setMenu(false);$('#topicBtn').focus()}
+  if(e.key==='Enter'&&e.target===topicSearch){e.preventDefault();$('#topicOptions input')?.focus()}
+  return
+ }
  if(document.body.classList.contains('reading')){
   if(e.key==='Escape')studioMode(false)
   if(e.key==='/'&&document.activeElement!==$('#findEp')){e.preventDefault();$('#findEp').focus()}
@@ -510,8 +750,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&q.value){q.value='';update()}
 })
 window.addEventListener('scroll',()=>$('.topjump').hidden=window.scrollY<600,{passive:true})
+restoreSearch()
 update()
-if(location.hash==='#scripts'&&episodes.length)openEp()
+const directCase=new URLSearchParams(location.search).get('case')
+if(index.has(directCase))show(rows[index.get(directCase)])
+else if(location.hash==='#scripts'&&episodes.length)openEp()
 else if(location.hash==='#methods'&&catalog.length)openCatalog()
 else if(epMap.has(location.hash.slice(1)))openEp(location.hash.slice(1))
 </script>

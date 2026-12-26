@@ -7,6 +7,8 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit,quote
 from datetime import date
+from functools import lru_cache
+from math import sqrt
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'assets'/'cases.json'
@@ -216,22 +218,84 @@ def numbers(text):
   if not (0<v<10**15):continue
   out.add(format(v.normalize(),'f'))
  return sorted(out)
+@lru_cache(maxsize=1)
+def topic_aliases():
+ return [(re.compile(p),words) for p,words in read(ROOT/'assets'/'topic-aliases.json')]
+
+@lru_cache(maxsize=4096)
+def topic_text(name):
+ return ' '.join([norm(name)]+[v for pattern,v in topic_aliases() if pattern.search(name)])
+
+def vocabulary_for(data):
+ vocab=set()
+ for name in {r.get('topic','') for r in data}:
+  for text in topic_text(name).split():
+   for i in range(len(text)):
+    for n in range(2,min(8,len(text)-i)+1):vocab.add(text[i:i+n])
+ return vocab
+
+def split_words(word,vocab):
+ if len(word)>64:return [word]
+ plain=re.sub('(?:诈骗案例|骗局案例|诈骗案|骗局|案例)$','',word)
+ if len(plain)>=2 and plain!=word:return split_words(plain,vocab)
+ if len(word)<4:return [word]
+ best={0:[]}
+ for i in range(len(word)):
+  if i not in best:continue
+  for k in range(2,min(8,len(word)-i)+1):
+   part=word[i:i+k]
+   if part in vocab and (i+k not in best or len(best[i+k])>len(best[i])+1):
+    best[i+k]=best[i]+[part]
+ if len(word) in best:return best[len(word)]
+ for k in range(min(10,len(word)-2),1,-1):
+  if word[-k:] in vocab:return [word[:-k],word[-k:]]
+  if word[:k] in vocab:return [word[:k],word[k:]]
+ return [word]
+
+def make_query(data,query):
+ vocab=vocabulary_for(data)
+ terms=[]
+ for word in re.split(r'[\s,，、]+',query):
+  w=norm(word)
+  if w:terms.append((w,split_words(w,vocab),set(numbers(word)) if _amt.fullmatch(word) else None))
+ return terms
+
 def matches(r,query):
- hay=norm(' '.join(r.get(k,'') for k in ['title','desc','cat','group','tags','aliases','src','method']))
- def hit(w):
-  if _amt.fullmatch(w):
-   return bool(set(numbers(w)) & set(r.get('amounts',[])))
-  return norm(w) in hay
- return all(hit(w) for w in query.split())
+ if not query:return True
+ if isinstance(query,str):query=make_query([r],query)
+ hay=' '.join([norm(r.get(k,'')) for k in ('title','desc','cat','group','tags','aliases','src','method')]+[topic_text(r.get('topic',''))])
+ return all(bool(amounts.intersection(r.get('amounts',[]))) if amounts is not None else w in hay or all(p in hay for p in parts) for w,parts,amounts in query)
+
+def vector(row):
+ out={}
+ for k,weight in [('title',3),('desc',1)]:
+  s=re.sub(r'[\d零一二三四五六七八九十百千万亿元]+',' ',norm(row[k]))
+  for i in range(len(s)-1):
+   word=s[i:i+2]
+   if ' ' not in word:out.setdefault(word,weight)
+ length=sqrt(sum(v*v for v in out.values())) or 1
+ return {k:v/length for k,v in out.items()}
+
+def similar(rows,reference):
+ source=vector(reference)
+ for row in rows:
+  if reference.get('id')==row['id']:continue
+  if reference.get('topic') and reference['topic']!=row['topic']:continue
+  target=vector(row)
+  score=sum(weight*target.get(k,0) for k,weight in source.items())
+  if score>0:yield score,row
+
 def enrich(x):
  r={k:x[k].strip() for k in ('title','desc','src','url','anchor','cat')}
- for k in ('id','reviewed','group','aliases','method'):
+ for k in ('id','reviewed','group','aliases','method','topicOverride'):
   if x.get(k):r[k]=x[k]
  if not r.get('id'):r['id']='A'+hashlib.sha256((r['url']+'|'+r['title']).encode()).hexdigest()[:10]
  r.setdefault('reviewed',date.today().isoformat())
  r.setdefault('group',grouping(r['cat']))
  ts=r['title']+' '+r['desc']+' '+r['cat']
  r['tags']=' '.join(s.replace('|',' ') for s,rx in KEYS.items() if re.search(rx,ts,re.I))
+ if re.search('祖传象棋|象棋.{0,15}鉴定',ts):
+  r['tags']=r['tags'].replace('象棋 残局 棋局 棋摊','').strip()
  r['amounts']=numbers(r['title']+'。'+r['desc'])
  return r
 def validate(data):
@@ -242,6 +306,7 @@ def validate(data):
  for idx,x in enumerate(data,1):
   for f in fields:
    if not isinstance(x.get(f),str) or not x[f].strip():raise ValueError((idx,'缺少内容',f))
+  if 'topicOverride' in x and not re.fullmatch(r'[一-鿿a-zA-Z0-9·]{2,28}',str(x['topicOverride'])):raise ValueError((idx,'小类名称',x['title']))
   if not 50<=len(x['desc'])<=200:raise ValueError((idx,'字数',x['title'],len(x['desc'])))
   if re.search(r'(?<!\d)1[3-9]\d{9}(?!\d)|(?<!\d)\d{16,19}(?!\d)',x['desc']):raise ValueError((idx,'疑似个人信息',x['title']))
   u=urlsplit(x['url'])
@@ -294,11 +359,17 @@ def terms_md(data):
    lines.extend([v,'',f"第 {e['number']:02d} 期　[{e['title']}]({original(r)})",''])
  return '\n'.join(lines)
 def build(data,root=ROOT):
+ if str(ROOT/'scripts') not in sys.path:sys.path.insert(0,str(ROOT/'scripts'))
+ from topics import classify
  data=[enrich(x) for x in data];report=validate(data)
+ classify(data)
+ report['小类选项']=len(set(x['topic'] for x in data))
+ report['其他待细分']=sum(x['topic'].startswith('其他·') for x in data)
  web=[dict(x,link=original(x)) for x in data]
  template=(root/'assets'/'page.html').read_text(encoding='utf8')
  payload=dump(dict(rows=web,groups=[*GROUPS,'其他案例'],episodes=episodes(data,root))).replace('<','\\u003c').replace('&','\\u0026')
  assert template.count('@@DATABASE@@')==1
+ template=template.replace('@@TOPIC_ALIASES@@',dump(read(root/'assets'/'topic-aliases.json')).replace('<',r'\u003c'))
  atomic(root/'assets'/'cases.json',dump(data)+'\n')
  atomic(root/'index.html',template.replace('@@DATABASE@@',payload))
  return report
@@ -327,15 +398,40 @@ def export(data,d):
   assert c.execute('pragma integrity_check').fetchone()[0]=='ok'
  c.close();os.replace(t,db)
 def main():
- p=argparse.ArgumentParser();p.add_argument('action',choices=['check','build','find','export','append','script','terms','methods']);p.add_argument('arg',nargs='?',default='');p.add_argument('--limit',type=int,default=10);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('action',choices=['check','build','find','export','append','script','terms','methods','topics','similar']);p.add_argument('arg',nargs='?',default='');p.add_argument('--limit',type=int,default=10);p.add_argument('--topic',action='append',default=[],help='小类全名，可重复传入');p.add_argument('--group',help='限定场景');a=p.parse_args()
  data=read(DATA)
- if a.action=='methods':
-  rows=[r for r in data if r.get('method') and matches(r,a.arg)]
+ if a.limit<1:p.error('条数必须大于零')
+ if (a.topic or a.group) and a.action not in ('topics','find','methods','similar'):p.error('该操作不接受筛选参数')
+ if a.action in ('topics','find','methods','similar'):
+  query=make_query(data,a.arg)
+  names={r['topic'] for r in data}
+  if a.group and a.group not in {r['group'] for r in data}:p.error('查不到指定场景')
+  for t in a.topic:
+   if t not in names:p.error('查不到小类「'+t+'」，请用 topics 查名称')
+  data=[r for r in data if (not a.group or r['group']==a.group) and (not a.topic or r['topic'] in a.topic)]
+ if a.action=='topics':
+  counts=Counter(r['topic'] for r in data)
+  items=[(t,n) for t,n in counts.most_common() if all(w in topic_text(t) or all(k in topic_text(t) for k in parts) for w,parts,_ in query)]
+  print('小类匹配',len(items),'项')
+  for name,n in items[:a.limit]:print(f'{name}　{n} 条')
+ elif a.action=='similar':
+  if not a.arg.strip():p.error('请提供案例编号、标题或简短经历')
+  reference=next((r for r in data if a.arg in (r['id'],r['title'])),None)
+  if reference is None:
+   if re.fullmatch(r'A[0-9a-f]{10}',a.arg):p.error('当前范围内无此编号')
+   reference={'title':'','desc':a.arg}
+  if reference.get('topic','').startswith('其他·'):reference={'title':reference['title'],'desc':reference['desc'],'id':reference['id']}
+  ranked=sorted(similar(data,reference),key=lambda item:-item[0])[:a.limit]
+  print('文字相似度按用词重合度计算，不能据此认定同案。')
+  for score,r in ranked:print(f"{score:.1%}　{r['topic']}　{r['id']}\n{r['title']}\n{r['desc']}\n{original(r)}\n")
+ elif a.action=='methods':
+  rows=[r for r in data if r.get('method') and matches(r,query)]
   print('索引匹配',len(rows),'项')
   for r in rows[:a.limit]:print(r['group']+'　'+r['method']+'\n'+r['title']+'\n'+original(r)+'\n')
  elif a.action=='find':
-  words=[norm(x) for x in a.arg.split()]
-  rows=[r for r in data if matches(r,a.arg)]
+  words=[w for w,_,_ in query]
+  rows=[r for r in data if matches(r,query)]
+  if words:rows.sort(key=lambda r:-sum(8 if w in norm(r['title']) else 4 if w in norm(r['desc']) else 1 for w in words))
   print('匹配',len(rows),'条')
   for r in rows[:a.limit]:print(r['title']+'\n'+r['desc']+'\n'+original(r)+'\n')
  elif a.action in ('script','terms'):
