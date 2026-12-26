@@ -44,6 +44,11 @@ class TopicTests(unittest.TestCase):
             self.assertNotEqual(case["id"], ref["id"])
             self.assertEqual(case["topic"], ref["topic"])
 
+    def test_amount_separators(self):
+        for amount,expected in [('1,000元','1000元'), ('１，０００元','1000元'), ('1,000,000元','1000000元')]:
+            self.assertEqual(atlas.make_query(self.rows,amount),atlas.make_query(self.rows,expected))
+        self.assertEqual(len(atlas.make_query(self.rows,'街头，残局')),2)
+
     def test_manual_topic_survives_rebuild(self):
         row = atlas.enrich(dict(self.index["A6b7e8f0ec1"],topicOverride="示例小类"))
         classify([row])

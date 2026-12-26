@@ -255,6 +255,7 @@ for(const r of rows)topicTotals.set(r.topic,(topicTotals.get(r.topic)||0)+1)
 const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'word'}):null
 function splitWords(w){
  if(w.length>64)return [w]
+ if(['刷单返利','网恋投资','象棋残局'].includes(w))return [w.slice(0,2),w.slice(2)]
  const plain=w.replace(/(?:诈骗案例|骗局案例|诈骗案|骗局|案例)$/,'')
  if(plain.length>=2&&plain!==w)return splitWords(plain)
  if(w.length<4)return [w]
@@ -437,7 +438,8 @@ function amountQuery(s){
  return x>0?String(Math.round(x*100)/100):''
 }
 function queryPieces(t){
- return t.trim().split(/[\s,，、]+/).map(k=>{
+ // A thousands separator belongs to the amount, not to the keyword list.
+ return t.normalize('NFKC').replace(/(\d),(?=\d{3}(?!\d))/g,'$1').trim().split(/[\s,，、]+/).map(k=>{
   const a=amountQuery(k)
   if(a)return {a}
   let w=norm(k)

@@ -236,6 +236,7 @@ def vocabulary_for(data):
 
 def split_words(word,vocab):
  if len(word)>64:return [word]
+ if word in ('刷单返利','网恋投资','象棋残局'):return [word[:2],word[2:]]
  plain=re.sub('(?:诈骗案例|骗局案例|诈骗案|骗局|案例)$','',word)
  if len(plain)>=2 and plain!=word:return split_words(plain,vocab)
  if len(word)<4:return [word]
@@ -255,6 +256,7 @@ def split_words(word,vocab):
 def make_query(data,query):
  vocab=vocabulary_for(data)
  terms=[]
+ query=re.sub(r'(?<=\d),(?=\d{3}(?!\d))','',unicodedata.normalize('NFKC',query))
  for word in re.split(r'[\s,，、]+',query):
   w=norm(word)
   if w:terms.append((w,split_words(w,vocab),set(numbers(word)) if _amt.fullmatch(word) else None))
