@@ -262,11 +262,42 @@ def make_query(data,query):
   if w:terms.append((w,split_words(w,vocab),set(numbers(word)) if _amt.fullmatch(word) else None))
  return terms
 
+def weighted_terms(query):
+ # Keep the first occurrence, including equivalent spellings of an amount.
+ terms={}
+ for word,parts,amounts in query:
+  if amounts:
+   key=('amount',tuple(sorted(amounts)))
+   terms.setdefault(key,(word,amounts,word))
+  else:
+   for term in parts:
+    terms.setdefault(term,(term,None,word if len(parts)==1 else term))
+ n=len(terms)
+ return [(term,amounts,alias,n-i) for i,(term,amounts,alias) in enumerate(terms.values())]
+
+def relevance(r,terms):
+ title,desc=norm(r.get('title','')),norm(r.get('desc',''))
+ host=urlsplit(r.get('url','')).hostname or ''
+ hay=' '.join([title,desc,norm(host),topic_text(r.get('topic',''))]+[norm(r.get(k,'')) for k in ('cat','group','tags','aliases','src','method')])
+ points=count=in_title=in_body=0
+ for term,amounts,alias,weight in terms:
+  hit=bool(amounts.intersection(r.get('amounts',[]))) if amounts else term in hay or alias in hay
+  if hit:
+   points+=weight
+   count+=1
+   if alias in title:in_title+=1
+   elif alias in desc:in_body+=1
+ return points,count,in_title,in_body
+
+def ranked_cases(data,query):
+ terms=weighted_terms(query)
+ if not terms:return list(data)
+ scored=((relevance(r,terms),r) for r in data)
+ return [r for score,r in sorted((pair for pair in scored if pair[0][0]),key=lambda pair:pair[0],reverse=True)]
+
 def matches(r,query):
- if not query:return True
  if isinstance(query,str):query=make_query([r],query)
- hay=' '.join([norm(r.get(k,'')) for k in ('title','desc','cat','group','tags','aliases','src','method')]+[topic_text(r.get('topic',''))])
- return all(bool(amounts.intersection(r.get('amounts',[]))) if amounts is not None else w in hay or all(p in hay for p in parts) for w,parts,amounts in query)
+ return not query or relevance(r,weighted_terms(query))[0]>0
 
 def vector(row):
  out={}
@@ -433,13 +464,11 @@ def main():
   print('文字相似度按用词重合度计算，不能据此认定同案。')
   for score,r in ranked:print(f"{score:.1%}　{r['topic']}　{r['id']}\n{r['title']}\n{r['desc']}\n{original(r)}\n")
  elif a.action=='methods':
-  rows=[r for r in data if r.get('method') and matches(r,query)]
+  rows=ranked_cases([r for r in data if r.get('method')],query)
   print('索引匹配',len(rows),'项')
   for r in rows[:a.limit]:print(r['group']+'　'+r['method']+'\n'+r['title']+'\n'+original(r)+'\n')
  elif a.action=='find':
-  words=[w for w,_,_ in query]
-  rows=[r for r in data if matches(r,query)]
-  if words:rows.sort(key=lambda r:-sum(8 if w in norm(r['title']) else 4 if w in norm(r['desc']) else 1 for w in words))
+  rows=ranked_cases(data,query)
   print('匹配',len(rows),'条')
   for r in rows[:a.limit]:print(r['title']+'\n'+r['desc']+'\n'+original(r)+'\n')
  elif a.action in ('script','terms'):

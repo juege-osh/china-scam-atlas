@@ -208,6 +208,11 @@
 .filters [data-hue],mark[data-hue]{background:var(--hit-bg);color:var(--hit-ink)}
 mark[data-hue]{border-radius:3px}
 .filters [data-token]:hover{box-shadow:inset 0 0 0 1px currentColor}
+.filters [data-hue] small{font-size:11px;font-weight:500;opacity:.88}
+.match-score,.match-extra{font-size:12px;line-height:1.6;color:#556c67;font-variant-numeric:tabular-nums}
+.match-score{margin-left:auto;font-weight:600}
+.match-extra{flex-basis:100%;overflow-wrap:anywhere}
+@media(max-width:600px){.filters{gap:6px}.filters .match-label{font-size:12px}.filters [data-hue]{padding:4px 8px;gap:5px}.match-score{margin-left:0}}
 </style>
 </head>
 <body>
@@ -372,7 +377,7 @@ document.addEventListener('click',e=>{if(!topicMenu.hidden&&!e.target.closest('.
 document.addEventListener('focusin',e=>{if(!topicMenu.hidden&&!e.target.closest('.topicWrap'))setMenu(false)})
 function topicMeta(r){
  const other=r.topic.startsWith('其他·')
- return '<div class="topicMeta"><button class="topicLink" data-topic="'+E(r.topic)+'" title="按此小类查看">'+paint(r.topic)+'</button>'+(other||topicTotals.get(r.topic)<2?'':'<button class="related" data-similar="'+r.id+'">看相似案例</button>')+'</div>'
+ return '<div class="topicMeta"><button class="topicLink" data-topic="'+E(r.topic)+'" title="按此小类查看">'+paint(r.topic)+'</button>'+(other||topicTotals.get(r.topic)<2?'':'<button class="related" data-similar="'+r.id+'">看相似案例</button>')+matchInfo(r)+'</div>'
 }
 function gramVector(r){
  const v=new Map()
@@ -471,14 +476,65 @@ const pageSize=18, any=t=>hay.some(x=>x.includes(norm(t)))
 $('#suggestions').insertAdjacentHTML('beforeend',['借路费','象棋残局','杀猪盘','刷单返利','培训贷','养老','冒充公检法'].filter(any).map(s=>'<button data-word="'+s+'">'+s+'</button>').join(''))
 function toast(msg){let t=$('.toast');t.textContent=msg;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2200)}
 let queryTokens=[]
-function displayTokens(pieces){
- const terms=pieces.flatMap(p=>p.parts?.length>1?p.parts:[p.raw])
- return [...new Set(terms)]
+// Unique keywords retain their first position. A hit adds its weight once,
+// irrespective of the number of occurrences or fields it appears in.
+let searchTerms=[],ranks=new Map()
+function keywordPlan(input){
+ const unique=new Map()
+ for(const piece of queryPieces(input)){
+  const parts=piece.parts?.length?piece.parts:[piece.w]
+  for(const word of parts){
+   const key=piece.a?'amount:'+piece.a:word
+   if(!key||unique.has(key))continue
+   const label=parts.length>1?word:piece.raw
+   unique.set(key,{word,label,amount:piece.a,alias:parts.length===1?norm(piece.raw):word})
+  }
+ }
+ return Array.from(unique.values(),(term,i)=>({...term,weight:unique.size-i}))
+}
+function termHits(term,text,row){
+ if(term.amount)return row.amounts?.includes(term.amount)
+ return text.includes(term.word)||(term.alias!==term.word&&text.includes(term.alias))
+}
+function rankCase(r,i){
+ let points=0,count=0,title=0,body=0
+ const hits=[]
+ for(const term of searchTerms){
+  if(termHits(term,hay[i],r)){
+   points+=term.weight
+   count++
+   hits.push(term)
+  }
+ }
+ if(!points)return false
+ // Visible matches break ties, never override the position score.
+ const t=norm(r.title),d=norm(r.desc)
+ for(const hit of hits){
+  if(t.includes(hit.alias))title++
+  else if(d.includes(hit.alias))body++
+ }
+ ranks.set(r,{points,count,title,body})
+ return true
+}
+function byRelevance(a,b){
+ const x=ranks.get(a),y=ranks.get(b)
+ return y.points-x.points||y.count-x.count||y.title-x.title||y.body-x.body
+}
+function matchInfo(r){
+ const rank=ranks.get(r)
+ if(!rank)return ''
+ const visible=[r.title,r.desc,r.topic,r.src].join(' ').toLowerCase()
+ const extra=searchTerms.filter(t=>!visible.includes(t.label.toLowerCase())&&termHits(t,hay[index.get(r.id)],r))
+ const score=searchTerms.length>1?'<span class="match-score">'+rank.points+' 分 · 命中 '+rank.count+'/'+searchTerms.length+' 词</span>':''
+ const detail=extra.length?'<span class="match-extra">索引匹配 '+extra.map(t=>paint(t.label)).join('、')+'</span>':''
+ return score+detail
 }
 function tokenFilters(){
- if(!queryTokens.length)return ''
- const label=queryTokens.length>1?'同时包含':'关键词'
- return '<span class="match-label">'+label+'</span>'+queryTokens.map((word,i)=>'<button class="filter" data-hue="'+i%4+'" data-token="'+i+'" aria-label="移除关键词 '+E(word)+'">'+E(word)+icon('x')+'</button>').join('')
+ if(!searchTerms.length)return ''
+ const multi=searchTerms.length>1
+ return '<span class="match-label">'+(multi?'任一词命中':'关键词')+'</span>'+searchTerms.map(({label,weight},i)=>
+  '<button class="filter" data-hue="'+i%4+'" data-token="'+i+'" aria-label="移除关键词 '+E(label)+'">'+E(label)+(multi?'<small>'+weight+' 分</small>':'')+icon('x')+'</button>'
+ ).join('')
 }
 function highlightTerms(terms){
  const colors=new Map(terms.map((word,i)=>[word.toLowerCase(),i%4]))
@@ -514,18 +570,19 @@ function queryPieces(t){
   const a=amountQuery(k)
   if(a)return {a,raw:k}
   let w=norm(k)
-  if(/(?:没|缺|借|要|差|讨|没有|凑|骗).{0,5}(车费|路费|回家|买票)/.test(w))return {raw:k,w:'借路费',elder:/老太太|奶奶|老人|大爷/.test(w)}
-  if(/象棋.*残局|路边.*象棋/.test(w))w='象棋残局'
+  if(/^(?:没|缺|借|要|差|讨|没有|凑|骗).{0,5}(车费|路费|回家|买票)$/.test(w))return {raw:k,w:'借路费'}
+  if(/^(象棋.*残局|路边.*象棋)$/.test(w))w='象棋残局'
   return {raw:k,w,parts:splitWords(w)}
  }).filter(p=>p.w||p.a)
 }
 function update(reset=true){
  if(reset)page=1
- const pieces=queryPieces(q.value)
- queryTokens=displayTokens(pieces)
+ searchTerms=keywordPlan(q.value)
+ queryTokens=searchTerms.map(t=>t.label)
  paint=highlightTerms(queryTokens)
- const ws=queryTokens.map(norm).filter(Boolean),scriptOnly=$('#onlyScripts').checked
- found=rows.filter((r,i)=>(!scriptOnly||epMap.has(r.id))&&(!saved||fav.has(r.id))&&pieces.every(p=>p.a?(r.amounts||[]).includes(p.a):(hay[i].includes(p.w)||(p.parts?.length&&p.parts.every(t=>hay[i].includes(t))))&&(!p.elder||hay[i].includes('老人'))))
+ ranks=new Map()
+ const ws=queryTokens,scriptOnly=$('#onlyScripts').checked
+ found=rows.filter((r,i)=>(!scriptOnly||epMap.has(r.id))&&(!saved||fav.has(r.id))&&(!ws.length||rankCase(r,i)))
  topicCounts=new Map()
  for(const r of found)if(!group||r.group===group)topicCounts.set(r.topic,(topicCounts.get(r.topic)||0)+1)
  if(selected.size)found=found.filter(r=>selected.has(r.topic))
@@ -540,7 +597,8 @@ function update(reset=true){
  if(sort==='normal'&&!ws.length&&!group&&!saved)shown.sort((a,b)=>(epMap.get(a.id)?.number||Number.MAX_SAFE_INTEGER)-(epMap.get(b.id)?.number||Number.MAX_SAFE_INTEGER))
  if(sort==='new')shown.reverse()
  if(sort==='source')shown.sort((a,b)=>a.src.localeCompare(b.src,'zh-CN'))
- if(sort==='normal'&&ws.length){let score=r=>{let t=norm(r.title),b=norm(r.desc);return ws.reduce((s,w)=>s+(t.includes(w)?8:b.includes(w)?4:1),0)};shown.sort((a,b)=>score(b)-score(a))}
+ $('#order option[value="normal"]').textContent=ws.length?'按得分排序':'默认排序'
+ if(sort==='normal'&&ws.length)shown.sort(byRelevance)
  const label=saved?'我的收藏':'全部案例',total=shown.length
  const categories=['',...groups].filter(g=>!g||g===group||counts.has(g))
  const groupBtn=(g,mobile)=>'<button class="'+(group===g?'on':'')+'" data-group="'+E(g)+'" aria-pressed="'+(group===g)+'">'+(mobile?'':icon(g?groupIcon[groups.indexOf(g)]:'all'))+'<span>'+E(g||label)+'</span>'+(mobile?'':'<small>'+nfmt(g?counts.get(g)||0:found.length)+'</small>')+'</button>'
@@ -559,7 +617,7 @@ function update(reset=true){
  let pages=Math.ceil(total/pageSize);page=Math.max(1,Math.min(page,pages))
  const start=(page-1)*pageSize
  const isEmpty=saved&&!fav.size
- $('#cases').innerHTML=total?shown.slice(start,start+pageSize).map(card).join(''):'<div class="empty">'+icon(isEmpty?'bookmark':'search')+'<h2>'+(isEmpty?'收藏夹还是空的':'没找到相符的案例')+'</h2><p>'+(isEmpty?'在案例右上角点一下书签，就能在这里找到它。':'可以换个说法，或减少关键词。空格分开的词需要同时命中。')+'</p><div class="emptyBtns"><button class="btn box" data-act="'+(saved?'home':'reset')+'">'+(saved?'看全部案例':'清除筛选')+'</button></div></div>'
+ $('#cases').innerHTML=total?shown.slice(start,start+pageSize).map(card).join(''):'<div class="empty">'+icon(isEmpty?'bookmark':'search')+'<h2>'+(isEmpty?'收藏夹还是空的':'没找到相符的案例')+'</h2><p>'+(isEmpty?'在案例右上角点一下书签，就能在这里找到它。':'当前范围内没有命中任何关键词。试试换个说法，或清除筛选。')+'</p><div class="emptyBtns"><button class="btn box" data-act="'+(saved?'home':'reset')+'">'+(saved?'看全部案例':'清除筛选')+'</button></div></div>'
  let pts=[]
  if(pages>1){
   const pb=(n,v,l)=>'<button data-page="'+n+'" aria-label="'+l+'" '+(page===n?'class="active" aria-current="page"':'')+(n<1||n>pages?' disabled':'')+'>'+v+'</button>'
@@ -806,7 +864,7 @@ document.addEventListener('click',ev=>{
  if(act==='clear'){q.value='';update();q.focus()}
  if(act==='random')randomCase()
  if(act==='close')dialog.close()
- if(act==='about')makeModal('关于骗局实录','<div class="author-credit"><b>《骗局实录》原作者 觉哥yyds｜抖音、小红书、B站</b><br>仅供非商业使用。未经书面授权，禁止用于盈利。违者必依法追究。<br>新版限制适用于新增原创部分。旧版许可继续有效，报道与引文归各自权利人。<br><a href="https://github.com/juege-osh/china-scam-atlas/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">查看完整许可与旧版说明 ↗</a></div><p>每条记录都对应一件有公开出处的事。案件经过按原文缩写，已尽量隐去个人身份。警方通报、法院判决、行政处理和媒体报道的证据范围不同，具体进展请看原文。</p><p>同一篇通报可能记录几件事。点标题能看到原文查找词。浏览器若没有自动跳到对应段落，可在原文页内搜索这个词。旧报道有时会迁址或限制访问。</p><p>小类由原始分类、手法词和案例文字相似度自动整理，可能有误。可勾选多个小类，结果匹配其中任一项。主搜索框可以组合关键词，例如“刷单 返利”，也可以试试“返利刷单”。按 / 定位搜索，按 Esc 关闭弹窗或清除搜索。紧凑模式下点标题展开正文。导出包含当前筛选的所有页。</p><p>搜索在本地完成。收藏仅保存在当前浏览器，换设备、移动文件或清除数据前，请进入收藏夹导出记录。</p>')
+ if(act==='about')makeModal('关于骗局实录','<div class="author-credit"><b>《骗局实录》原作者 觉哥yyds｜抖音、小红书、B站</b><br>仅供非商业使用。未经书面授权，禁止用于盈利。违者必依法追究。<br>新版限制适用于新增原创部分。旧版许可继续有效，报道与引文归各自权利人。<br><a href="https://github.com/juege-osh/china-scam-atlas/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">查看完整许可与旧版说明 ↗</a></div><p>每条记录都对应一件有公开出处的事。案件经过按原文缩写，已尽量隐去个人身份。警方通报、法院判决、行政处理和媒体报道的证据范围不同，具体进展请看原文。</p><p>同一篇通报可能记录几件事。点标题能看到原文查找词。浏览器若没有自动跳到对应段落，可在原文页内搜索这个词。旧报道有时会迁址或限制访问。</p><p>小类由原始分类、手法词和案例文字相似度自动整理，可能有误。可勾选多个小类，结果匹配其中任一项。主搜索框里命中任意一个词就会显示。越靠前的词分值越高，命中多个词就累加，每个词只计一次。分数相同时，先看命中词数，再看标题和正文。按 / 定位搜索，按 Esc 关闭弹窗或清除搜索。紧凑模式下点标题展开正文。导出包含当前筛选的所有页。</p><p>搜索在本地完成。收藏仅保存在当前浏览器，换设备、移动文件或清除数据前，请进入收藏夹导出记录。</p>')
  if(act==='download')exportRows()
 })
 let debounce

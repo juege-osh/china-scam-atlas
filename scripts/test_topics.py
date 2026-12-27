@@ -21,7 +21,10 @@ class TopicTests(unittest.TestCase):
             plan = atlas.make_query(self.rows, q)
             self.assertTrue(atlas.matches(self.index["A6b7e8f0ec1"], plan))
         self.assertEqual(self.index["Ae33629e9d2"]["topic"], "收藏品交易")
-        self.assertFalse(atlas.matches(self.index["Ae33629e9d2"], "象棋残局"))
+        # The antique case mentions only 象棋. It ranks below a two-word match.
+        chess=atlas.weighted_terms(atlas.make_query(self.rows,"象棋残局"))
+        self.assertEqual(atlas.relevance(self.index["Ae33629e9d2"],chess)[:2],(2,1))
+        self.assertEqual(atlas.relevance(self.index["A6b7e8f0ec1"],chess)[:2],(3,2))
         self.assertEqual(self.index["A41adbf1ff5"]["topic"], "跨境电商代购垫资")
         self.assertEqual(self.index["A0f8c3ce779"]["topic"], "投资平台提现受阻")
 
@@ -38,7 +41,20 @@ class TopicTests(unittest.TestCase):
             self.assertEqual(atlas.split_words(phrase,vocab),parts)
             plan=atlas.make_query(self.rows,phrase)
             self.assertTrue(atlas.matches({'title':'和'.join(reversed(parts))},plan))
-            self.assertFalse(atlas.matches({'title':'和'.join(parts[:-1])},plan))
+            self.assertTrue(atlas.matches({'title':parts[-1]},plan))
+            self.assertFalse(atlas.matches({'title':'完全无关'},plan))
+
+    def test_weighted_union(self):
+        words=['微信','免密','支付','游戏']
+        plan=atlas.make_query(self.rows,''.join(words))
+        self.assertEqual([(w,n) for w,_,_,n in atlas.weighted_terms(plan)],list(zip(words,[4,3,2,1])))
+        cases=[{'title':t} for t in ['游戏','免密支付','无关','微信微信','支付','免密','微信免密支付']]
+        self.assertEqual([r['title'] for r in atlas.ranked_cases(cases,plan)],['微信免密支付','免密支付','微信微信','免密','支付','游戏'])
+        self.assertEqual(atlas.weighted_terms(plan),atlas.weighted_terms(atlas.make_query(self.rows,'微信，免密 支付 游戏 微信')))
+        self.assertEqual(atlas.ranked_cases(cases,[]),cases)
+        self.assertEqual(atlas.ranked_cases(cases,atlas.make_query(self.rows,'游戏 微信'))[0]['title'],'游戏')
+        self.assertTrue(atlas.matches({'amounts':['1000']},atlas.make_query(self.rows,'上海 1,000元')))
+
 
     def test_lending_context(self):
         self.assertTrue(all(x["group"]=="街头与民间" for x in self.rows if x["topic"]=="街头借路费"))
