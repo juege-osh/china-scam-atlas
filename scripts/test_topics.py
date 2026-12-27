@@ -32,6 +32,14 @@ class TopicTests(unittest.TestCase):
             self.assertIn(expected, topics)
             self.assertTrue(atlas.matches({"topic": expected}, plan))
 
+    def test_multi_keyword_search(self):
+        vocab=atlas.vocabulary_for(self.rows)
+        for phrase,parts in [('支付免密',['支付','免密']),('微信免密支付',['微信','免密','支付']),('转账微信老人',['转账','微信','老人'])]:
+            self.assertEqual(atlas.split_words(phrase,vocab),parts)
+            plan=atlas.make_query(self.rows,phrase)
+            self.assertTrue(atlas.matches({'title':'和'.join(reversed(parts))},plan))
+            self.assertFalse(atlas.matches({'title':'和'.join(parts[:-1])},plan))
+
     def test_lending_context(self):
         self.assertTrue(all(x["group"]=="街头与民间" for x in self.rows if x["topic"]=="街头借路费"))
 

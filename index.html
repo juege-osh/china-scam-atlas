@@ -200,6 +200,14 @@
  .author-line button{font-size:11px}
  .author-stamp{margin-top:5px}
 }
+.filters .match-label{font-size:13px;color:var(--sub)}
+[data-hue="0"]{--hit-bg:#ffe4af;--hit-ink:#733612}
+[data-hue="1"]{--hit-bg:#bcebdc;--hit-ink:#075345}
+[data-hue="2"]{--hit-bg:#dbe6ff;--hit-ink:#284a86}
+[data-hue="3"]{--hit-bg:#efdcfa;--hit-ink:#643680}
+.filters [data-hue],mark[data-hue]{background:var(--hit-bg);color:var(--hit-ink)}
+mark[data-hue]{border-radius:3px}
+.filters [data-token]:hover{box-shadow:inset 0 0 0 1px currentColor}
 </style>
 </head>
 <body>
@@ -211,7 +219,7 @@
 <div class="hero"><div class="wrap">
 <svg class="rings" id="rings" viewBox="0 0 660 660" aria-hidden="true"></svg>
 <div class="headline"><h1>中国人亲历骗局案例库</h1><div class="stats" id="stats"></div></div>
-<form id="form" class="searchbox" role="search"><i data-icon="search"></i><input id="query" autocomplete="off" aria-label="搜索骗局名称、经过或来源" placeholder="搜小类、案例经过或来源" maxlength="100"><button class="clear" data-act="clear" type="button" aria-label="清空搜索" hidden><i data-icon="x"></i></button><span class="key">/</span><button type="submit" class="submit">搜索</button></form>
+<form id="form" class="searchbox" role="search"><i data-icon="search"></i><input id="query" autocomplete="off" aria-label="搜索骗局名称、经过或来源" placeholder="搜案例或来源，多个词可用空格隔开" maxlength="100"><button class="clear" data-act="clear" type="button" aria-label="清空搜索" hidden><i data-icon="x"></i></button><span class="key">/</span><button type="submit" class="submit">搜索</button></form>
 <div class="tagrow" id="suggestions"><button class="catalogBtn" data-act="catalog"><i data-icon="book"></i>骗术索引</button><span>试试搜</span></div>
 <aside class="author-line" id="atlas-author" aria-label="作者与项目地址">
  <div class="signature">原作者 <strong>觉哥yyds</strong><span>抖音 · 小红书 · B站</span></div>
@@ -299,6 +307,8 @@ for(const name of topicNames){
 }
 for(const r of rows)topicTotals.set(r.topic,(topicTotals.get(r.topic)||0)+1)
 const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'word'}):null
+// Domain terms complement the category vocabulary, including words absent from category labels.
+for(const token of '微信 支付宝 云闪付 免密 支付 扣款 小额 自动 续费 话费 扫码 付款 收款 二维码 付款码 收款码 银行卡 信用卡 银行 转账 汇款 交易 手机 短信 验证码 密码 账户 账号 客服 老人 学生 大学生 老年人 孩子 女子 男子 快递 退款 退货 理赔 网购 保险 直播 网络 视频 贷款 充值 兼职 刷单 返利 冒充 屏幕 共享 远程 控制 网恋 投资 交友 诈骗 骗子 盗刷 盗用 绑定 免费 微信群 红包 购物 中奖 骗局 平台 订单 机票 退票 航班 改签 取消 会员 服务 北京 上海 广州 深圳 杭州 成都 重庆 南京 武汉 西安'.split(' '))vocabulary.add(token)
 function splitWords(w){
  if(w.length>64)return [w]
  if(['刷单返利','网恋投资','象棋残局'].includes(w))return [w.slice(0,2),w.slice(2)]
@@ -362,7 +372,7 @@ document.addEventListener('click',e=>{if(!topicMenu.hidden&&!e.target.closest('.
 document.addEventListener('focusin',e=>{if(!topicMenu.hidden&&!e.target.closest('.topicWrap'))setMenu(false)})
 function topicMeta(r){
  const other=r.topic.startsWith('其他·')
- return '<div class="topicMeta"><button class="topicLink" data-topic="'+E(r.topic)+'" title="按此小类查看">'+E(r.topic)+'</button>'+(other||topicTotals.get(r.topic)<2?'':'<button class="related" data-similar="'+r.id+'">看相似案例</button>')+'</div>'
+ return '<div class="topicMeta"><button class="topicLink" data-topic="'+E(r.topic)+'" title="按此小类查看">'+paint(r.topic)+'</button>'+(other||topicTotals.get(r.topic)<2?'':'<button class="related" data-similar="'+r.id+'">看相似案例</button>')+'</div>'
 }
 function gramVector(r){
  const v=new Map()
@@ -457,15 +467,28 @@ $('.catalogBtn').hidden=!catalog.length
 let fav=new Set(),group='',saved=false,page=1,compact=false,found=[],shown=[],focusCase='',timer,persist=true
 const key='china-scam-atlas.saved.v1'
 try{fav=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(k=>index.has(k)).map(k=>rows[index.get(k)].id));compact=localStorage.getItem(key+'.list')==='1'}catch{persist=false}
-const pageSize=18, words=()=>q.value.trim().split(/\s+/).map(norm).filter(Boolean), any=t=>hay.some(x=>x.includes(norm(t)))
+const pageSize=18, any=t=>hay.some(x=>x.includes(norm(t)))
 $('#suggestions').insertAdjacentHTML('beforeend',['借路费','象棋残局','杀猪盘','刷单返利','培训贷','养老','冒充公检法'].filter(any).map(s=>'<button data-word="'+s+'">'+s+'</button>').join(''))
 function toast(msg){let t=$('.toast');t.textContent=msg;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2200)}
-function paint(t){
- let a=q.value.trim().split(/\s+/).filter(x=>x&&x.length<60).map(x=>x.replace(/[.*+?^$\x7B\x7D()|[\]\\]/g,'\\$&'))
- if(!a.length)return E(t)
- return t.split(new RegExp('('+a.join('|')+')','ig')).map((s,i)=>i%2?'<mark>'+E(s)+'</mark>':E(s)).join('')
+let queryTokens=[]
+function displayTokens(pieces){
+ const terms=pieces.flatMap(p=>p.parts?.length>1?p.parts:[p.raw])
+ return [...new Set(terms)]
 }
-function source(r){return '<a class="source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+E(r.link)+'" title="'+E(r.src+' · 页内查找「'+r.anchor+'」')+'">'+icon('link')+'<span>'+E(r.src)+'</span></a>'}
+function tokenFilters(){
+ if(!queryTokens.length)return ''
+ const label=queryTokens.length>1?'同时包含':'关键词'
+ return '<span class="match-label">'+label+'</span>'+queryTokens.map((word,i)=>'<button class="filter" data-hue="'+i%4+'" data-token="'+i+'" aria-label="移除关键词 '+E(word)+'">'+E(word)+icon('x')+'</button>').join('')
+}
+function highlightTerms(terms){
+ const colors=new Map(terms.map((word,i)=>[word.toLowerCase(),i%4]))
+ const escaped=[...colors.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^$\x7B\x7D()|[\]\\]/g,'\\$&'))
+ if(!escaped.length)return E
+ const rx=new RegExp('('+escaped.join('|')+')','ig')
+ return text=>text.split(rx).map((part,i)=>i%2?'<mark data-hue="'+colors.get(part.toLowerCase())+'">'+E(part)+'</mark>':E(part)).join('')
+}
+let paint=E
+function source(r){return '<a class="source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+E(r.link)+'" title="'+E(r.src+' · 页内查找「'+r.anchor+'」')+'">'+icon('link')+'<span>'+paint(r.src)+'</span></a>'}
 function star(r){const active=fav.has(r.id);return '<button data-star="'+r.id+'" class="icon '+(active?'saved':'')+'" aria-pressed="'+active+'" title="'+(active?'取消收藏':'收藏')+'" aria-label="'+(active?'取消收藏':'收藏')+E(r.title)+'">'+icon('bookmark')+'</button>'}
 function scriptBtn(r){return epMap.has(r.id)?'<button class="scriptBtn" data-ep="'+r.id+'">看口播稿</button>':''}
 const authorNotice="《骗局实录》原作者 觉哥yyds｜抖音、小红书、B站\n仅供非商业使用。未经书面授权，禁止用于盈利。违者必依法追究。\n许可范围与旧版说明见 https://github.com/juege-osh/china-scam-atlas/blob/master/LICENSE"
@@ -489,17 +512,19 @@ function queryPieces(t){
  // A thousands separator belongs to the amount, not to the keyword list.
  return t.normalize('NFKC').replace(/(\d),(?=\d{3}(?!\d))/g,'$1').trim().split(/[\s,，、]+/).map(k=>{
   const a=amountQuery(k)
-  if(a)return {a}
+  if(a)return {a,raw:k}
   let w=norm(k)
-  if(/(?:没|缺|借|要|差|讨|没有|凑|骗).{0,5}(车费|路费|回家|买票)/.test(w))return {w:'借路费',elder:/老太太|奶奶|老人|大爷/.test(w)}
+  if(/(?:没|缺|借|要|差|讨|没有|凑|骗).{0,5}(车费|路费|回家|买票)/.test(w))return {raw:k,w:'借路费',elder:/老太太|奶奶|老人|大爷/.test(w)}
   if(/象棋.*残局|路边.*象棋/.test(w))w='象棋残局'
-  return {w,parts:splitWords(w)}
+  return {raw:k,w,parts:splitWords(w)}
  }).filter(p=>p.w||p.a)
 }
 function update(reset=true){
  if(reset)page=1
- const ws=words(),scriptOnly=$('#onlyScripts').checked
  const pieces=queryPieces(q.value)
+ queryTokens=displayTokens(pieces)
+ paint=highlightTerms(queryTokens)
+ const ws=queryTokens.map(norm).filter(Boolean),scriptOnly=$('#onlyScripts').checked
  found=rows.filter((r,i)=>(!scriptOnly||epMap.has(r.id))&&(!saved||fav.has(r.id))&&pieces.every(p=>p.a?(r.amounts||[]).includes(p.a):(hay[i].includes(p.w)||(p.parts?.length&&p.parts.every(t=>hay[i].includes(t))))&&(!p.elder||hay[i].includes('老人'))))
  topicCounts=new Map()
  for(const r of found)if(!group||r.group===group)topicCounts.set(r.topic,(topicCounts.get(r.topic)||0)+1)
@@ -524,7 +549,7 @@ function update(reset=true){
  $('#heading').textContent=group||(ws.length?'搜索结果':label)
  $('#favCount').textContent=fav.size
  $('.total').textContent=nfmt(total)+' 条'
- $('#filters').innerHTML=(ws.length?'<button class="filter" data-act="clear">关键词「'+E(q.value.trim())+'」'+icon('x')+'</button>':'')+(group?'<button class="filter" data-group="">'+E(group)+icon('x')+'</button>':'')+Array.from(selected,t=>'<button class="filter" data-remove="'+E(t)+'" aria-label="移除小类 '+E(t)+'">'+E(t)+icon('x')+'</button>').join('')+(scriptOnly||selected.size||ws.length&&group?'<button class="btn" data-act="reset">重置筛选</button>':'')
+ $('#filters').innerHTML=tokenFilters()+(group?'<button class="filter" data-group="">'+E(group)+icon('x')+'</button>':'')+Array.from(selected,t=>'<button class="filter" data-remove="'+E(t)+'" aria-label="移除小类 '+E(t)+'">'+E(t)+icon('x')+'</button>').join('')+(scriptOnly||selected.size||ws.length&&group?'<button class="btn" data-act="reset">重置筛选</button>':'')
  $('#all').classList.toggle('active',!saved);$('#stars').classList.toggle('active',saved)
  $('#all').setAttribute('aria-pressed',!saved);$('#stars').setAttribute('aria-pressed',saved)
  $('.clear').hidden=!q.value;$('.key').hidden=!!q.value
@@ -573,6 +598,7 @@ function openCatalog(){
 function show(r){
  focusCase=r.id
  makeModal(r.title,authorStamp+topicMeta(r)+'<p>'+paint(r.desc)+'</p><div class="links">'+source(r)+scriptBtn(r)+'</div><p class="term">原文查找词「'+E(r.anchor)+'」</p><div class="row">'+star(r)+'<button class="btn box" data-copy="'+r.id+'">复制含来源的全文</button><button class="btn ink" data-act="random">换一条</button></div>')
+ $('#mt').innerHTML=paint(r.title)
 }
 function randomCase(){let choices=shown.length>1?shown.filter(r=>r.id!==focusCase):shown;if(choices.length)show(choices[Math.floor(Math.random()*choices.length)])}
 async function copyCase(r){
@@ -749,6 +775,11 @@ document.addEventListener('click',ev=>{
   }
  }
  if(act==='experience'){askExperience();return}
+ if('token' in d){
+  clearTimeout(debounce)
+  q.value=queryTokens.filter((_,i)=>i!==Number(d.token)).join(' ')
+  update();return
+ }
  if(d.remove){selected.delete(d.remove);update();return}
  if(d.similar){related(rows[index.get(d.similar)]);return}
  if(d.topic){

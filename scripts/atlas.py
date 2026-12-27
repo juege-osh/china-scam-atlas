@@ -227,7 +227,7 @@ def topic_text(name):
  return ' '.join([norm(name)]+[v for pattern,v in topic_aliases() if pattern.search(name)])
 
 def vocabulary_for(data):
- vocab=set()
+ vocab=set('微信 支付宝 云闪付 免密 支付 扣款 小额 自动 续费 话费 扫码 付款 收款 二维码 付款码 收款码 银行卡 信用卡 银行 转账 汇款 交易 手机 短信 验证码 密码 账户 账号 客服 老人 学生 大学生 老年人 孩子 女子 男子 快递 退款 退货 理赔 网购 保险 直播 网络 视频 贷款 充值 兼职 刷单 返利 冒充 屏幕 共享 远程 控制 网恋 投资 交友 诈骗 骗子 盗刷 盗用 绑定 免费 微信群 红包 购物 中奖 骗局 平台 订单 机票 退票 航班 改签 取消 会员 服务 北京 上海 广州 深圳 杭州 成都 重庆 南京 武汉 西安'.split())
  for name in {r.get('topic','') for r in data}:
   for text in topic_text(name).split():
    for i in range(len(text)):
