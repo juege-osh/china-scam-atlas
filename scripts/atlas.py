@@ -375,11 +375,14 @@ def build(data,root=ROOT):
  atomic(root/'assets'/'cases.json',dump(data)+'\n')
  atomic(root/'index.html',template.replace('@@DATABASE@@',payload))
  return report
+AUTHOR_NOTICE = '《骗局实录》原作者 觉哥yyds｜抖音、小红书、B站\n仅供非商业使用。未经书面授权，禁止用于盈利。违者必依法追究。\n许可范围与旧版说明见 https://github.com/juege-osh/china-scam-atlas/blob/master/LICENSE'
+
 def export(data,d):
  d=Path(d);d.mkdir(parents=True,exist_ok=True)
+ atomic(d/'觉哥yyds-署名与使用许可.txt',AUTHOR_NOTICE+'\n\n'+(ROOT/'LICENSE').read_text(encoding='utf8')+'\n'+(ROOT/'LICENSE-MIT.txt').read_text(encoding='utf8'))
  if episodes(data):
-  atomic(d/'反诈口播稿与画面建议.md',scripts_md(data))
-  atomic(d/'反诈词表.md',terms_md(data))
+  atomic(d/'反诈口播稿与画面建议.md',scripts_md(data)+'\n\n'+AUTHOR_NOTICE+'\n')
+  atomic(d/'反诈词表.md',terms_md(data)+'\n\n'+AUTHOR_NOTICE+'\n')
  if any(r.get('method') for r in data):
   out=['# 骗术索引','','每种手法选一件公开案例。按场景归类，点击案例名称看原文。','']
   for g in [*GROUPS,'其他案例']:
@@ -388,7 +391,7 @@ def export(data,d):
    out.extend(['## '+g,''])
    for r in sub:out.extend(['- **'+r['method']+'**　['+r['title']+']('+original(r)+')'])
    out.append('')
-  atomic(d/'骗术索引.md','\n'.join(out))
+  atomic(d/'骗术索引.md','\n'.join(out)+'\n\n'+AUTHOR_NOTICE+'\n')
  flat=[{'案例名称':r['title'],'具体经过':r['desc'],'来源链接':original(r)} for r in data]
  atomic(d/'骗局实录.json',json.dumps(flat,ensure_ascii=False,indent=1)+'\n')
  with (d/'骗局实录.csv').open('w',encoding='utf-8-sig',newline='') as f:
@@ -397,6 +400,9 @@ def export(data,d):
  with sqlite3.connect(t) as c:
   c.executescript('drop table if exists cases;create table cases (案例名称 TEXT UNIQUE,具体经过 TEXT,来源链接 TEXT);')
   c.executemany('insert into cases values(?,?,?)',[tuple(x.values()) for x in flat])
+  c.execute('CREATE TABLE IF NOT EXISTS attribution(notice TEXT)')
+  c.execute('DELETE FROM attribution')
+  c.execute('INSERT INTO attribution VALUES(?)',(AUTHOR_NOTICE,))
   assert c.execute('pragma integrity_check').fetchone()[0]=='ok'
  c.close();os.replace(t,db)
 def main():

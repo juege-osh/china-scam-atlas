@@ -1,5 +1,8 @@
 # 骗局实录 · China Scam Atlas
 
+> **原作者 觉哥yyds**　｜　抖音 · 小红书 · B站<br>
+> 仅供非商业使用。未经书面授权，禁止用于盈利。违者必依法追究。 [查看适用范围和旧版许可](https://github.com/juege-osh/china-scam-atlas/blob/master/LICENSE)
+
 有人在车站借路费，怎么帮忙才稳妥？街边象棋残局，围观的人为什么一个劲儿催你下注？这里可以从具体案例查到原文，也能把经过讲成一期普通人听得懂的反诈节目。
 
 [在线查案例](https://baizhan.osh.lol/sites/scams/) · [下载离线版和 Skill](https://github.com/juege-osh/china-scam-atlas/releases/latest/download/china-scam-atlas.zip) · [第 112 期「全民外贸」](https://baizhan.osh.lol/sites/scams/#A41adbf1ff5)
@@ -64,6 +67,10 @@ python3 scripts/atlas.py export ./export
 
 发现错误或希望撤下内容，请在 [Issues](https://github.com/juege-osh/china-scam-atlas/issues) 提供案例编号、公开出处和需更正的地方。请勿上传身份证、手机号、转账凭证或私人聊天记录。
 
-## 授权
+## 署名与使用许可
 
-脚本、网页代码和 Skill 指令采用 [MIT](LICENSE)。本项目原创的案例摘要、口播稿、画面建议与名词解释采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，使用时请注明「骗局实录 / juege-osh」、附仓库链接并注明改动。第三方报道、原文标题、定位引文及外链内容的权利归各自权利人所有。离线页内嵌的内容也按上述范围区分。
+免费查阅、学习和做公益反诈科普，欢迎分享。转发时请保留「《骗局实录》原作者 觉哥yyds」、项目链接和报道出处，改编请注明改动。
+
+自 v1.1.2 起，新增原创部分按[非商业使用许可](LICENSE)提供。未经书面授权，禁止打包出售、放入付费课程、用来带货或赚取广告分成。违者必依法追究。商业授权请通过抖音、小红书或 B站联系觉哥yyds。
+
+旧版已按 [MIT](LICENSE-MIT.txt) 和 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 发布的部分继续适用原许可。报道、标题、引文及外链内容归各自权利人所有。

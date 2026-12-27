@@ -1,21 +1,31 @@
-MIT License
+《骗局实录》非商业使用许可（自 v1.1.2 起）
 
-Copyright (c) 2026 juege-osh
+© 2026 觉哥yyds（juege-osh）　抖音 · 小红书 · B站
+项目地址　https://github.com/juege-osh/china-scam-atlas
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+一、适用范围
+本许可适用于自 v1.1.2 起由作者新增且享有著作权的代码、界面设计、文档、
+案例编排、原创摘要、口播稿、画面建议及其他原创表达。已经按其他许可提供的
+材料、第三方作品及不受著作权保护的事实不受本许可新增限制。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+二、允许的使用
+个人和机构可免费学习、研究、开展非营利反诈科普，也可为非商业目的复制、
+修改和分享适用本许可的内容。公开分享时请保留本许可、署名、水印和原始来源，
+标明“《骗局实录》原作者 觉哥yyds”，附项目链接。修改过的版本请注明改动，
+不得冒充原作或暗示作者认可。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+三、禁止未经授权的商业使用
+未经作者事先书面授权，禁止将上述受本许可约束的内容直接或间接用于盈利，
+包括打包售卖、付费下载、收费课程、会员资源、商业引流、广告分成和带货变现。
+需要商业授权，请通过抖音、小红书或 B站联系觉哥yyds。违者必依法追究。
+
+四、历史版本与第三方来源
+v1.1.1 及以前已按 MIT 发布的脚本、网页代码和 Skill 指令仍适用原许可，
+原文见 LICENSE-MIT.txt。已按 CC BY 4.0 发布的原创案例摘要、口播稿、
+画面建议与名词解释仍按该许可使用，包括本版沿用的相同材料。请按原许可
+署名“骗局实录 / juege-osh”、附项目链接并标明改动。
+https://creativecommons.org/licenses/by/4.0/
+旧版说明　https://github.com/juege-osh/china-scam-atlas/tree/fe62633f490cf7702912c781cf41aecf8690f7fb
+
+第三方报道、原文标题、定位引文及链接内容归相应权利人所有，作者不代为授权。
+本许可不限制法律允许的合理使用等权利。引用案情前请核对原文和最新进展。

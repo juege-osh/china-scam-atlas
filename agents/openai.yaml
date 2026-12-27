@@ -1,4 +1,4 @@
 interface:
   display_name: "骗局实录"
-  short_description: "查阅有出处的中国人亲历骗局，写通俗口播、名词解释和逐段画面建议"
+  short_description: "觉哥yyds 原作 · 免费查案例、读口播稿，未经授权禁止盈利"
   default_prompt: "使用 $china-scam-atlas 查找有具体来源的真实案例，并按需写一篇给普通人听的反诈口播稿。"
