@@ -324,7 +324,7 @@ def classify(rows):
  for group,items in buckets.items():
   cats=Counter(map(category,items));df=Counter();features=[];centers=defaultdict(Counter)
   for r in items:
-   c=category(r);n=r.get('topicOverride') or seed(r)
+   c=category(r);n=seed(r)
    if not n and (cats[c]<6 or c in ('婚恋交友','街头','乡村','迷信','其他','冒充','电信','民间','投资','游戏','兼职','出行','企业','虚假招聘','虚假投资','虚假购物','合同','投资理财','虚假贷款','虚假交友','网络','商户','购物','服务',group)):n=fallback(r)
    if not n and cats[c]>=6 and c not in ('街头','乡村','迷信','其他','冒充','诈骗','电信','网络','民间','传统','海外','公益','投资','养老','消费','游戏','兼职','金融','商户','电诈','出行','企业','购物','服务','拦截',group):n=c
    r['topic']=n
@@ -345,3 +345,7 @@ def classify(rows):
     for n,y in inv[w]:scores[n]+=x*y
    best=scores.most_common(2)
    r['topic']=best[0][0] if best and best[0][1]>=.26 and best[0][0] not in ('街头象棋残局','街头借路费','跨境电商代购垫资','海外代购购物') and (len(best)==1 or best[0][1]-best[1][1]>=.045) else '其他·'+group
+
+ # Apply reviewed labels after computing unchanged baseline centroids.
+ for r in rows:
+  if r.get('topicOverride'):r['topic']=r['topicOverride']

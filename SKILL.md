@@ -8,7 +8,7 @@ description: 检索和增补中国人亲历的骗局、消费欺诈和反诈劝�
 > 《骗局实录》原作者 觉哥yyds｜抖音、小红书、B站<br>
 > 仅供非商业使用。未经书面授权，禁止用于盈利。违者必依法追究。 [许可范围与旧版说明](LICENSE)
 
-从本 Skill 目录操作。双击 [index.html](index.html) 直接查阅。页面内含数据，不用联网或启动服务。需要联网才能打开报道原文。用户只要查询页时给出实际路径，不必重建。
+从本 Skill 目录操作。v1.2.0 包含 30,002 条案例和 500 期口播稿。双击 [index.html](index.html) 直接查阅。页面内含数据，不用联网或启动服务。需要联网才能打开报道原文。用户只要查询页时给出实际路径，不必重建。
 
 ## 查案例
 
@@ -17,7 +17,7 @@ description: 检索和增补中国人亲历的骗局、消费欺诈和反诈劝�
 ```sh
 python3 scripts/atlas.py find '象棋残局'
 python3 scripts/atlas.py find '老人 路费' --limit 5
-python3 scripts/atlas.py script 2
+python3 scripts/atlas.py script 500
 python3 scripts/atlas.py script '买票' --limit 1
 python3 scripts/atlas.py terms '屏幕共享'
 python3 scripts/atlas.py methods '上门'

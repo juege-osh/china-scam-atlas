@@ -11,6 +11,13 @@ class TopicTests(unittest.TestCase):
         cls.rows = atlas.read(atlas.DATA)
         cls.index = {row["id"]: row for row in cls.rows}
 
+    def test_published_episodes(self):
+        episodes=atlas.episodes(self.rows)
+        self.assertGreaterEqual(len(episodes),500)
+        self.assertEqual(episodes[499]['id'],'Ab877305dc4')
+        self.assertEqual(len({e['id'] for e in episodes}),len(episodes))
+        self.assertTrue(all(e['id'] in self.index and len(e['parts'])==4 for e in episodes))
+
     def test_every_case_can_be_filtered(self):
         self.assertEqual(len(self.rows), len(self.index))
         self.assertTrue(all(row["topic"].strip() for row in self.rows))

@@ -5,9 +5,9 @@
 
 有人在车站借路费，怎么帮忙才稳妥？街边象棋残局，围观的人为什么一个劲儿催你下注？这里可以从具体案例查到原文，也能把经过讲成一期普通人听得懂的反诈节目。
 
-[在线查案例](https://baizhan.osh.lol/sites/scams/) · [下载离线版和 Skill](https://github.com/juege-osh/china-scam-atlas/releases/latest/download/china-scam-atlas.zip) · [第 112 期「全民外贸」](https://baizhan.osh.lol/sites/scams/#A41adbf1ff5)
+[在线查案例](https://baizhan.osh.lol/sites/scams/) · [下载离线版和 Skill](https://github.com/juege-osh/china-scam-atlas/releases/latest/download/china-scam-atlas.zip) · [第 500 期「抢先注册小程序，广告费就来了吗」](https://baizhan.osh.lol/sites/scams/#Ab877305dc4)
 
-首版收录 **30,002 条案例记录、23,226 个来源页面、112 期口播稿**。同一篇警情周报可能包含多起事件。每条记录都有标题、50 至 200 字的经过和来源链接。每期节目另附名词解释和分段画面建议。
+本版收录 **30,002 条案例记录、23,226 个来源页面、500 期口播稿**。同一篇警情周报可能包含多起事件。每条记录都有标题、50 至 200 字的经过和来源链接。每期节目另附名词解释和分段画面建议。
 
 ## 按手法找相似案例
 
@@ -22,7 +22,7 @@
 
 ### 小类是怎么分的
 
-v1.1.0 将 27,962 条记录归入 589 个具名小类，另有 2,040 条留在 14 个场景的「其他」中。每条记录只分到一个小类，原始分类仍然保留。这个数字只反映当前整理方式。
+v1.2.0 将 29,744 条记录归入 896 个具名小类，另有 258 条留在 14 个场景的「其他」中。每条记录只分到一个小类，原始分类仍然保留。这个数字只反映当前整理方式。
 
 构建时先识别具体手法和相近的分类名称。对仍未分类的记录，按场景比较标题与经过中相邻两个字的组合，用 TF-IDF 降低常见字词的权重，再计算与各小类中心的余弦相似度。最高分不够高或前两名太接近，就留在「其他」。网页展示的相似度是两条文字的直接比较，标题比正文权重高。这个百分比不能说明两件事出自同一团伙，也不能判断谁违法。
 
@@ -32,7 +32,11 @@ v1.1.0 将 27,962 条记录归入 589 个具名小类，另有 2,040 条留在 1
 
 ## 想在 Codex 里用
 
-把解压后含有 `SKILL.md` 的 `china-scam-atlas` 文件夹放到 `~/.agents/skills/`，重新打开 Codex。也可以用 Git 安装到同一位置。
+1. [下载完整包](https://github.com/juege-osh/china-scam-atlas/releases/latest/download/china-scam-atlas.zip)，解压后把整个 `china-scam-atlas` 文件夹放到个人主目录的 `.agents/skills/` 下。请保留 `assets`、`scripts` 和 `agents` 等子目录。
+2. 确认安装路径是 `~/.agents/skills/china-scam-atlas/SKILL.md`，中间不要多套一层文件夹。Windows 的个人主目录可从资源管理器输入 `%USERPROFILE%` 打开。
+3. 重新打开 Codex，输入「用 $china-scam-atlas 查第 500 期，列出标题和来源」。查库脚本需要 Python 3.10 或以上版本，无须额外安装库，也无须配置百站账号或专用 API 密钥。
+
+也可以用 Git 安装到同一位置。
 
 ```sh
 git clone --depth 1 https://github.com/juege-osh/china-scam-atlas.git ~/.agents/skills/china-scam-atlas
@@ -54,13 +58,20 @@ python3 scripts/atlas.py topics '返利刷单'
 python3 scripts/atlas.py find --topic 街头象棋残局 --topic 街头借路费 --limit 5
 python3 scripts/atlas.py similar '有人在路边摆象棋残局，旁边一个人帮我支招' --limit 3
 python3 scripts/test_topics.py
-python3 scripts/atlas.py script 112
+python3 scripts/atlas.py script 500
 python3 scripts/atlas.py terms '回款'
 python3 scripts/atlas.py check
 python3 scripts/atlas.py export ./export
 ```
 
 案例在 `assets/cases.json`，口播稿在 `assets/episodes.json`。增补流程见 [SKILL.md](SKILL.md)。修改后用 `python3 scripts/atlas.py build` 重建离线页。请保留已有案例编号和节目顺序，避免旧收藏和期号失效。
+
+## 数据怎么流转
+
+- `assets/cases.json` 保存案例，`assets/episodes.json` 用案例编号关联口播稿。Python 脚本负责校验、整理和构建。手工修订的小类在自动分类完成后生效。
+- 浏览器直接运行 HTML、CSS 和 JavaScript。离线版把资料嵌在 `index.html` 里，线上版按版本加载并缓存 `atlas.json`。主搜索在浏览器里分词、算分、排序和高亮。收藏只保存在当前浏览器。
+- 「按经历找」和「看相似案例」按相邻两个字的组合计算文字相似度。相似度与主搜索的关键词得分是两个不同的指标。
+- Skill 使用本地 Python 脚本读取同一份数据，可以查库、导出和重建。仓库包含独立运行所需的文件，百站账号、订阅和全站搜索由百站单独提供。
 
 ## 怎么判断一条记录能不能用
 
